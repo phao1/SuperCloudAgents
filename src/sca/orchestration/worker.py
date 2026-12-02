@@ -56,6 +56,17 @@ def make_agent_backend(settings: Settings) -> AgentBackend:
         from sca.agents.fake import FakeBackend
 
         return FakeBackend()
+    if settings.agent_backend == "ases":
+        if settings.sandbox_driver != "docker":
+            raise FileNotFoundError("ASES requires Docker for its read-only source mount")
+        from sca.agents.ases import AsesBackend
+        from sca.agents.docker_node import DockerNodeRuntime
+
+        return AsesBackend(
+            settings.default_model, settings.ases_src_dir, sandbox_image=settings.pi_sandbox_image,
+            mode=settings.ases_mode, window=settings.ases_window,
+            docker_runtime=DockerNodeRuntime(settings, "pi"),
+        )
     if settings.sandbox_driver == "local":
         return _make_local_agent_backend(settings)
     if settings.agent_backend == "opencode-brain":
@@ -166,7 +177,7 @@ async def build_worker(client: Client, settings: Settings, store: Store | None =
         await maintenance.replenish_sandbox_pool()  # do not wait an hour for a warm pool
     kernel = _kernel_activities(deps)
     backends = {settings.agent_backend: deps.agent}
-    for name in ("fake", "codex", "opencode", "opencode-brain", "pi", "dsh"):
+    for name in ("fake", "codex", "opencode", "opencode-brain", "pi", "dsh", "ases"):
         if name not in backends:
             try:
                 backends[name] = make_agent_backend(settings.model_copy(update={"agent_backend": name}))

@@ -237,8 +237,16 @@ for the acceptance checklist, API and Portal entry points, and live smoke comman
 | `opencode` | 沙箱内运行 OpenCode |
 | `opencode-brain` | 沙箱外运行 OpenCode，工具在沙箱内执行 |
 | `pi` | 使用 `sca-sandbox-pi:latest` 运行 Pi |
+| `ases` | 在 Docker 沙箱中运行 ASES，复用 Pi 运行时 |
 | `dsh` | Docker 支持将 DeepSeek Harness 运行时挂载到任务镜像，源码模式使用项目本地安装 |
 | `fake` | 使用脚本化 Agent 验证任务流程 |
+
+#### 使用 ASES
+
+在 Docker Worker 启用模型网关，并将 `SCA_ASES_SRC_DIR` 指向宿主机上的 ASES `src` 目录。
+设置 `SCA_AGENT_BACKEND=ases`，也可在任务规格中设置 `agent_backend: "ases"`。
+源码以只读方式挂载，默认使用 Pi 镜像，自定义镜像需要 Python 3.12。会话和索引缓存保存在 `/agent_home/ases`。
+`SCA_ASES_MODE` 默认 `edit`，问答可设为 `qa`。`SCA_ASES_WINDOW` 默认 200,000，受已注册模型的上下文上限约束。
 
 #### 使用 DeepSeek Harness
 

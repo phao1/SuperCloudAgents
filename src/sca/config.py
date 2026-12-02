@@ -218,6 +218,9 @@ class Settings(BaseSettings):
     opencode_build_timeout_s: int = Field(default=2700, ge=60)
     pi_sandbox_image: str = "sca-sandbox-pi:latest"
     pi_version: str = "1.5.2"
+    ases_src_dir: Path | None = None
+    ases_mode: Literal["edit", "qa"] = "edit"
+    ases_window: int = Field(default=200_000, gt=0)
     opencode_sandbox_image: str = "sca-sandbox-opencode:latest"
     eval_suites_dir: Path = Path("evals")
 
